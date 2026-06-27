@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кликер банана</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #fdf6c8 0%, #fdeea0 100%);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px 60px;
+  }
+  .app {
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+  }
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    color: #7a4a16;
+    line-height: 1.05;
+    margin: 0 0 16px;
+  }
+  .subtitle {
+    color: #c8821a;
+    font-size: 18px;
+    margin: 0 0 32px;
+  }
+  .score-card {
+    background: #fff;
+    border: 2px solid #2b2b2b;
+    border-radius: 18px;
+    padding: 28px 20px;
+    margin-bottom: 36px;
+  }
+  .score {
+    font-size: 64px;
+    font-weight: 800;
+    color: #e0a020;
+    margin: 0;
+    line-height: 1;
+  }
+  .stage-name {
+    font-size: 26px;
+    font-weight: 700;
+    color: #d6791a;
+    margin: 16px 0 6px;
+  }
+  .level {
+    font-size: 18px;
+    color: #555;
+    margin: 0;
+  }
+  .banana-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transform: scale(1);
+    transition: transform 0.08s ease;
+  }
+  .banana-btn:active {
+    transform: scale(0.9);
+  }
+  .banana-emoji {
+    font-size: 160px;
+    line-height: 1;
+    display: block;
+  }
+  .bonus {
+    color: #c8821a;
+    font-size: 19px;
+    font-weight: 600;
+    margin: 28px 0 4px;
+  }
+  .hint {
+    color: #d49b2e;
+    font-size: 17px;
+    margin: 0;
+  }
+  .pop {
+    position: fixed;
+    font-weight: 700;
+    color: #e0a020;
+    font-size: 22px;
+    pointer-events: none;
+    animation: floatUp 0.8s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-60px); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Кликер<br>банана</h1>
+  <p class="subtitle">Нажимай на банан, чтобы заработать очки!</p>
+
+  <div class="score-card">
+    <p class="score" id="score">0</p>
+    <p class="stage-name" id="stageName">Зелёный банан</p>
+    <p class="level" id="level">Уровень 1</p>
+  </div>
+
+  <button class="banana-btn" id="bananaBtn" aria-label="Нажми на банан">
+    <span class="banana-emoji">🍌</span>
+  </button>
+
+  <p class="bonus" id="bonus">Текущий бонус: +1 за клик</p>
+  <p class="hint" id="hint">Набери 50 очков для следующего улучшения! ✨</p>
+</div>
+
+<script>
+let score = 19;
+let bonus = 1;
+
+const stages = [
+  { min: 0,   name: "Зелёный банан" },
+  { min: 10,  name: "Спелый банан" },
+  { min: 50,  name: "Золотой банан" },
+  { min: 120, name: "Королевский банан" },
+  { min: 250, name: "Легендарный банан" }
+];
+
+const scoreEl = document.getElementById('score');
+const stageNameEl = document.getElementById('stageName');
+const levelEl = document.getElementById('level');
+const bonusEl = document.getElementById('bonus');
+const hintEl = document.getElementById('hint');
+const bananaBtn = document.getElementById('bananaBtn');
+
+function getStageIndex(s) {
+  let idx = 0;
+  for (let i = 0; i < stages.length; i++) {
+    if (s >= stages[i].min) idx = i;
+  }
+  return idx;
+}
+
+function nextThreshold(idx) {
+  return idx + 1 < stages.length ? stages[idx + 1].min : null;
+}
+
+function render() {
+  scoreEl.textContent = score;
+  const idx = getStageIndex(score);
+  stageNameEl.textContent = stages[idx].name;
+  levelEl.textContent = "Уровень " + (idx + 1);
+  bonusEl.textContent = "Текущий бонус: +" + bonus + " за клик";
+  const next = nextThreshold(idx);
+  hintEl.textContent = next !== null
+    ? "Набери " + next + " очков для следующего улучшения! ✨"
+    : "Ты достиг финальной стадии! 🍌👑";
+}
+
+bananaBtn.addEventListener('click', (e) => {
+  const prevIdx = getStageIndex(score);
+  score += bonus;
+  const newIdx = getStageIndex(score);
+  if (newIdx > prevIdx) {
+    bonus += 1;
+  }
+  render();
+
+  const pop = document.createElement('div');
+  pop.className = 'pop';
+  pop.textContent = '+' + bonus;
+  pop.style.left = (e.clientX - 10) + 'px';
+  pop.style.top = (e.clientY - 20) + 'px';
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 800);
+});
+
+render();
+</script>
+</body>
+</html>
